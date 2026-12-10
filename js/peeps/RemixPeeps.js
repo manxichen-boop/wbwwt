@@ -99,14 +99,16 @@ function MarchGroup(scene, type, x, y){
 			if(self.x<self.minX){ self.x=self.minX; self.walkDir=1; self.pause=_s(2); }
 		}
 
-		// Chanting: the ones without signs keep shouting along
+		// Chanting: now and then, someone at the back shouts a slogan.
+		// Just the animation (no sound): it's propaganda, not an attack. Nobody gets hurt or scared.
 		self.chantTimer = (self.chantTimer||0)+1;
-		if(self.chantTimer>_s(1.5) && self.members.length>0){
+		if(self.chantTimer>_s(4.5) && self.members.length>3){
 			self.chantTimer = 0;
-			var shouters = self.members.filter(function(m){ return !m.sign; });
-			if(shouters.length==0) shouters = self.members;
-			var m = shouters[Math.floor(Math.random()*shouters.length)];
-			if(m.chant) m.chant(type=="circle");
+			var back = self.members.slice(3).filter(function(m){ return !m.isShouting; });
+			if(back.length>0){
+				var m = back[Math.floor(Math.random()*back.length)];
+				if(m.chant) m.chant(self.walkDir>0);
+			}
 		}
 
 		// forget members that are gone
@@ -122,15 +124,15 @@ function MarchGroup(scene, type, x, y){
 		var row = Math.floor(i/3);
 		var col = (i%3)-1;
 		return {
-			x: self.x - self.face*40 + col*46 + (row%2)*20,
+			x: self.x + col*46 + (row%2)*20,
 			y: self.y - row*26
 		};
 	};
 
 	self.join = function(peep, signText){
 		// Only the first three hold signs. The rest shout along.
-		var signs = self.members.filter(function(m){ return m.sign; }).length;
-		if(!peep.sign && signs<3) addSign(peep, signText);
+		// (signs come out once they're done watching TV, not while the TV fills the screen)
+		peep.wantsSign = (self.members.length<3) ? signText : null;
 		peep.march = self;
 		peep.goThroughSpots = true;
 		self.members.push(peep);
@@ -138,6 +140,10 @@ function MarchGroup(scene, type, x, y){
 		peep.callbacks.update = function(p){
 			if(_update) _update(p);
 			if(peep.march!=self || peep.isShouting || peep.isWatching) return;
+			if(peep.wantsSign && !peep.sign){
+				addSign(peep, peep.wantsSign);
+				peep.bounce = 1.4;
+			}
 			var i = self.members.indexOf(peep);
 			if(i<0) return;
 			var t = self.slot(i);
@@ -151,10 +157,10 @@ function MarchGroup(scene, type, x, y){
 				peep.direction = Math.atan2(dy,dx);
 				peep.speed = Math.min(1.1, dist*0.06); // slower than normal
 			}
-			// always facing the middle of town (walkAnim flips by velocity, so override the drawn scale too)
-			peep.flip = self.face;
-			peep.graphics.scale.x = peep.bounce*self.face;
-			if(peep.sign) peep.sign.scale.x = self.face;
+			// face the way the march is walking (walkAnim flips by velocity, so override the drawn scale too)
+			peep.flip = self.walkDir;
+			peep.graphics.scale.x = peep.bounce*self.walkDir;
+			if(peep.sign) peep.sign.scale.x = self.walkDir;
 		};
 	};
 
@@ -487,14 +493,21 @@ function PoliticianPeep(scene, assignedSide){
 				self.side = current.type;
 				self.bounce = 1.5;
 			}
-			var tx = current.x + Math.cos(current.dir)*30;
-			var ty = current.y + Math.sin(current.dir)*15;
+			// At the very front of the march, walking the same way it walks
+			var tx = current.x + current.walkDir*105;
+			var ty = current.y + 8;
 			var dx = tx-self.x, dy = ty-self.y;
 			var dist = Math.sqrt(dx*dx+dy*dy);
-			self.direction = Math.atan2(dy,dx);
 			self.isWalking = true;
-			self.speed = (dist>40) ? 3 : Math.min(1.1, dist*0.05);
-			if(dist<4) self.speed = 0;
+			if(dist>6){
+				self.direction = Math.atan2(dy,dx);
+				self.speed = (dist>40) ? 3 : Math.min(1.2, dist*0.08);
+			}else{
+				self.direction = (current.walkDir>0) ? 0 : Math.PI;
+				self.speed = (current.pause>0) ? 0 : 0.35;
+				self.flip = current.walkDir;
+				self.graphics.scale.x = self.bounce*current.walkDir;
+			}
 		}else{
 			// Otherwise just stroll near the TV, smiling
 			self.isWalking = true;

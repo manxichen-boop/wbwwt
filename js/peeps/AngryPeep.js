@@ -67,10 +67,7 @@ function AngryPeep(scene, type){
         self.bounce = 1.7;
         MODE = MODE_SHOUT;
         self.isWalking = false;
-        self.isShouting = true;
-        var shout = Game.sounds.shout;
-        shout.volume(0.25);
-        shout.play();
+        self.isShouting = true; // (silent: just the animation)
         self.gracePeriod = _s(2.5);
     };
 
@@ -125,7 +122,8 @@ function AngryPeep(scene, type){
 
         // Scream at THE OPPOSITE TYPE
         // Grace period... AND IF SCENE ALLOWS IT.
-        if(self.gracePeriod<=0 && !scene.noYellingYet){
+        // (marchers don't go after people: they only chant)
+        if(self.gracePeriod<=0 && !scene.noYellingYet && !self.march){
             var opposite = (self.type=="circle") ? "square" : "circle";
             var closeTo = self.touchingPeeps(90, function(peep){
                 // Yell at the other shape... or at "traitors" of your own shape who still hang out with them

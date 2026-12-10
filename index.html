@@ -1,24 +1,26 @@
-﻿<html>
+<html>
 	<head>
+		<meta charset="utf-8">
+		<title>We Become What We're Told</title>
 		<link rel="stylesheet" href="css/game.css">
 	</head>
 	<body>
 		<div id="stage"></div>
+		<div style="font-family:Poppins;position:absolute;left:-9999px">.</div>
 		<div id="modal_shade"></div>
 		<div class="overlay" id="warning">
-			<div dir="rtl">ای بابا!</div>
-			<div dir="rtl">
+			<div>oh noes</div>
+			<div>
 			your browser doesn't support webgl.<br>
 			try a different browser or computer?<br>
-				<br>
-				مرورگر شما مرخص است! از یه مرورگر و یا کامپیوتر دیگه استفاده کنید!
+			你的浏览器不支持 WebGL，换个浏览器或电脑试试？
 			</div>
 		</div>
 		<div class="overlay" id="paused">
 			<div>paused</div>
-			<div dir="rtl">
+			<div>
 			click anywhere to resume<br>
-				برای بازگشت رو یه جا رو کلیک کن!
+			点击任意位置继续
 			</div>
 		</div>
 	</body>
@@ -42,6 +44,7 @@
 <script src="js/core/Scene.js"></script>
 
 <!-- Main Game Scene Code -->
+<script src="js/game/Shapes.js"></script>
 <script src="js/game/World.js"></script>
 <script src="js/game/Camera.js"></script>
 <script src="js/game/Director.js"></script>
@@ -68,6 +71,7 @@
 <script src="js/peeps/EvilHatPeep.js"></script>
 <script src="js/peeps/PanicPeep.js"></script>
 <script src="js/peeps/MurderPeep.js"></script>
+<script src="js/peeps/RemixPeeps.js"></script>
 
 <!-- Misc Crap -->
 <script src="js/misc/Candlelight.js"></script>
@@ -93,12 +97,13 @@
 Game.stats = false;
 window.onload = function(){
 	try{
-		Game.init();
-		//Game.init("Game");
+		// Dev shortcut: ?scene=Game jumps straight into the game
+		var sceneMatch = /[?&]scene=(\w+)/.exec(window.location.search);
+		Game.init(sceneMatch ? sceneMatch[1] : undefined);
 	}catch(e){
 		document.getElementById("warning").style.display = "block";
 	}
 };
-window.SHARE_TEXT = 'همین الان یه بازی خیلی خفن رو بازی کردم'
+window.SHARE_TEXT = 'We Become What We\'re Told';
 window.SHARE_URL = "";
 </script>

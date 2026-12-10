@@ -44,7 +44,7 @@ function MurderPeep(scene){
 
         // Type
         self.type = shapeType;
-        self.bodyMC.gotoAndStop((shapeType=="circle") ? 0 : 1);
+        self.bodyMC.gotoAndStop(shapeFrame(shapeType));
 
         // Weapon
         self.weaponType = weaponType;

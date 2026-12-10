@@ -39,7 +39,7 @@ function NormalPeep(scene){
     self.type = "???";
     self.setType = function(type){
         self.type = type;
-        self.bodyMC.gotoAndStop((type=="circle") ? 0 : 1);
+        self.bodyMC.gotoAndStop(shapeFrame(type));
     };
 
     // Animation

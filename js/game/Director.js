@@ -43,7 +43,23 @@ function Director(scene){
 		// Which tv...
 		self.tv = scene.tv;
 
-		// Animation!
+		// CALLBACK
+		self.chyron = "[NO CHYRON]";
+		self.photoData = {};
+		self.photoData.audience = 0;
+		self.choice = null;
+		self.callback("takePhoto");
+
+		// A headline to choose first? Then wait for the player.
+		if(self.choice){
+			self.showChoice(self.choice);
+		}else{
+			self.playPhotoAnim();
+		}
+
+	};
+
+	self.playPhotoAnim = function(){
 		Tween_get(self).wait(_s(0.25)) // flash
 			.call(_anim.movePhoto).wait(_s(BEAT)) // tween takes 1 sec
 			.call(_anim.cutToTV).wait(_s(BEAT*1.5)) // stay on TV for 1.5 secs
@@ -51,13 +67,136 @@ function Director(scene){
 			.wait(_s(BEAT*1.5)) // see viewers (or lack thereof) for 1.5 sec
 			.call(_anim.zoomOut2).wait(_s(BEAT*2)) // tween takes 2 secs
 			.call(_anim.reset);
+	};
 
-		// CALLBACK
-		self.chyron = "[NO CHYRON]";
-		self.photoData = {};
-		self.photoData.audience = 0;
-		self.callback("takePhoto");
 
+
+	//////////////////////////////////
+	///// HEADLINE CHOICE ////////////
+	//////////////////////////////////
+
+	// choice = { title, note, options: [ {text, disabled, onChoose(director)}, {..} ] }
+	// Left & right boxes at the bottom of the screen. One click picks.
+	self.choosing = false;
+	var _choiceUI = null;
+	var _choiceBoxes = [];
+	self.showChoice = function(choice){
+
+		self.choosing = true;
+		_choiceBoxes = [];
+
+		var ui = new PIXI.Container();
+		_choiceUI = ui;
+		Game.stage.addChild(ui);
+
+		// Dim the world
+		var shade = new PIXI.Graphics();
+		shade.beginFill(0x000000, 0.35);
+		shade.drawRect(0, 0, Game.width, Game.height);
+		shade.endFill();
+		ui.addChild(shade);
+
+		// Title
+		var title = new PIXI.Text(choice.title, {font:"bold 26px Poppins", fill:"#FFFFFF", align:"center"});
+		title.anchor.x = 0.5;
+		title.x = Game.width/2;
+		title.y = 350;
+		ui.addChild(title);
+
+		// A note (e.g. the network overriding you)
+		if(choice.note){
+			var note = new PIXI.Text(choice.note, {font:"20px Poppins", fill:"#FFDD55", align:"center"});
+			note.anchor.x = 0.5;
+			note.x = Game.width/2;
+			note.y = 318;
+			ui.addChild(note);
+		}
+
+		// Two boxes
+		var W = 420, H = 72, Y = 400;
+		choice.options.forEach(function(opt, i){
+
+			var box = new PIXI.Container();
+			box.x = (i==0) ? 40 : Game.width-40-W;
+			box.y = Y;
+			ui.addChild(box);
+
+			var bg = new PIXI.Graphics();
+			box.addChild(bg);
+
+			var label = new PIXI.Text(opt.text, {font:"bold 24px Poppins", fill: opt.disabled ? "#888888" : "#FFFFFF", align:"center", wordWrap:true, wordWrapWidth:W-30});
+			label.anchor.x = label.anchor.y = 0.5;
+			label.x = W/2;
+			label.y = H/2;
+			box.addChild(label);
+
+			// Struck out?
+			if(opt.disabled){
+				var strike = new PIXI.Graphics();
+				strike.lineStyle(3, 0xCC2222, 1);
+				strike.moveTo(W/2-label.width/2-6, H/2);
+				strike.lineTo(W/2+label.width/2+6, H/2);
+				box.addChild(strike);
+			}
+
+			var entry = {
+				opt: opt, box: box, bg: bg,
+				x: box.x, y: box.y, w: W, h: H,
+				hover: false
+			};
+			_drawBox(entry);
+			_choiceBoxes.push(entry);
+
+		});
+
+		// Show the real mouse cursor while choosing
+		var stage = document.getElementById("stage");
+		if(stage) stage.style.cursor = "default";
+
+	};
+	var _drawBox = function(entry){
+		var bg = entry.bg;
+		bg.clear();
+		var fill = entry.opt.disabled ? 0x333333 : (entry.hover ? 0xCC2222 : 0x222222);
+		bg.lineStyle(3, entry.opt.disabled ? 0x555555 : 0xFFFFFF, 1);
+		bg.beginFill(fill, 0.92);
+		bg.drawRoundedRect(0, 0, entry.w, entry.h, 10);
+		bg.endFill();
+	};
+	var _boxAt = function(pos){
+		for(var i=0;i<_choiceBoxes.length;i++){
+			var b = _choiceBoxes[i];
+			if(pos.x>b.x && pos.x<b.x+b.w && pos.y>b.y && pos.y<b.y+b.h) return b;
+		}
+		return null;
+	};
+	self.choiceHover = function(pos){
+		var over = _boxAt(pos);
+		_choiceBoxes.forEach(function(b){
+			var h = (b==over && !b.opt.disabled);
+			if(h!=b.hover){
+				b.hover = h;
+				_drawBox(b);
+			}
+		});
+		var stage = document.getElementById("stage");
+		if(stage) stage.style.cursor = (over && !over.opt.disabled) ? "pointer" : "default";
+	};
+	self.choiceClick = function(pos){
+		var b = _boxAt(pos);
+		if(!b || b.opt.disabled) return;
+
+		// Close the UI
+		self.choosing = false;
+		Game.stage.removeChild(_choiceUI);
+		_choiceUI = null;
+		_choiceBoxes = [];
+		var stage = document.getElementById("stage");
+		if(stage) stage.style.cursor = "none";
+
+		// Apply the choice, then roll the news
+		b.opt.onChoose(self);
+		self.playPhotoAnim();
 	};
 
 	// ANIM CONSTANTS

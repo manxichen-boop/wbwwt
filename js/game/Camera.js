@@ -60,8 +60,12 @@ function Camera(scene, options){
     self.graphics.addChild(self.frame);
 
 	if(!options.noIntro){
-	    self.instructions = new PIXI.Sprite(resources.cam_instructions.texture);
-		self.instructions.scale.x = self.instructions.scale.y = 0.5;
+	    if(GAME_LANG=="zh"){
+	    	self.instructions = new PIXI.Text(textStrings["pointAndClick"], {font:"bold 30px Poppins", fill:"#000000"});
+	    }else{
+	    	self.instructions = new PIXI.Sprite(resources.cam_instructions.texture);
+	    	self.instructions.scale.x = self.instructions.scale.y = 0.5;
+	    }
 	    self.instructions.anchor.x = 0.5;
 	    self.instructions.anchor.y = 0;
 	    self.instructions.y = 67.5;
@@ -81,10 +85,20 @@ function Camera(scene, options){
     self.frozen = false;
     Game.stage.mousemove = Game.stage.touchstart = Game.stage.touchmove = function(mouseData){
 	    var pos = mouseData.data.global;
+	    if(scene.director && scene.director.choosing){
+	    	scene.director.choiceHover(pos);
+	    	return;
+	    }
 	    self.x = pos.x;
 	    self.y = pos.y;
 	};
 	Game.stage.mousedown = Game.stage.touchend = function(mouseData){
+
+		// Picking a headline? Then this click is for that.
+		if(scene.director && scene.director.choosing){
+			scene.director.choiceClick(mouseData.data.global);
+			return;
+		}
 
 		// ONLY ONCE. FREEZE.
 		if(self.frozen) return;

@@ -33,7 +33,7 @@ function AngryPeep(scene, type){
     self.type = "???";
     self.setType = function(type){
         self.type = type;
-        self.bodyMC.gotoAndStop((type=="circle") ? 0 : 1);
+        self.bodyMC.gotoAndStop(shapeFrame(type));
         self.bodyRedMC.gotoAndStop(self.bodyMC.currentFrame);
     };
     self.setType(type);
@@ -114,7 +114,9 @@ function AngryPeep(scene, type){
         if(self.gracePeriod<=0 && !scene.noYellingYet){
             var opposite = (self.type=="circle") ? "square" : "circle";
             var closeTo = self.touchingPeeps(90, function(peep){
-                return(!peep.offended && peep.isWalking && peep.type==opposite);
+                // Yell at the other shape... or at "traitors" of your own shape who still hang out with them
+                var isTraitor = (peep._CLASS_=="FriendPeep" && peep.type==self.type);
+                return(!peep.offended && peep.isWalking && (peep.type==opposite || isTraitor));
             });
             if(self.isWalking && closeTo.length>0){
 
@@ -155,7 +157,7 @@ function AngryPeep(scene, type){
 
                 // If the closeTo is ANOTHER ANGRY ONE.
                 // They get confused!
-                if(other._CLASS_=="NormalPeep"){
+                if(other._CLASS_=="NormalPeep" || other._CLASS_=="FriendPeep"){
                     if(other.shocked) return;
                     other.vel.x = self.flip*5;
                     other.flip = -1*self.flip;

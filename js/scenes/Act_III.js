@@ -27,7 +27,7 @@ function Stage_Evil(self, HACK){
 
 		// Freeze all Angry & Normal peeps.
 		var freezeEm = peeps.filter(function(peep){
-			return(peep._CLASS_=="NormalPeep" || peep._CLASS_=="AngryPeep");
+			return(peep._CLASS_=="NormalPeep" || peep._CLASS_=="AngryPeep" || peep._CLASS_=="FriendPeep");
 		});
 		freezeEm.forEach(function(oldPeep){
 
@@ -141,6 +141,7 @@ function Stage_Panic(self){
     var normalPeeps = peeps.filter(function(peep){
         return peep._CLASS_=="NormalPeep";
     });
+    // (the politician keeps smiling. nobody touches him.)
     normalPeeps.forEach(function(oldPeep){
         var panicPeep = new PanicPeep(self);
         panicPeep.setType(oldPeep.type);

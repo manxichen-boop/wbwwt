@@ -2,7 +2,7 @@
 
 ACT I: THE SETUP
 1. Hat guy
-2. Lovers
+2. Friends: a circle, a square & a triangle playing together
 // then let's start escalating...
 
 ******************************/
@@ -54,7 +54,7 @@ function Stage_Hat(self){
                     peep.wearHat();
                 }); // make all viewers wear HATS!
                 p.caughtHat.kill(); // Get rid of hat
-                Stage_Lovers(self); // Next stage
+                Stage_Friends(self); // Next stage
             }else{
                 d.audience_cutToTV();
             }
@@ -64,35 +64,24 @@ function Stage_Hat(self){
 
 }
 
-function Stage_Lovers(self){
+function Stage_Friends(self){
 
-    // LOVERS
-    var lover1 = new LoverPeep(self);
-    lover1.setType("circle");
-    var lover2 = new LoverPeep(self);
-    lover2.setType("square");
-    lover2.follow(lover1);
-    self.world.addPeep(lover1);
-    self.world.addPeep(lover2);
+    // FRIENDS: three shapes, playing together
+    new FriendGroup(self, ["circle","square","triangle"], 300, 380);
 
     // Director
     self.director.callbacks = {
         takePhoto: function(d){
-
-            // MODULAR & DECLARATIVE
-            d.tryChyron(_chyLovers)
+            d.tryChyron(_chyFriends)
              .otherwise(_chyHats)
              .otherwise(_chyPeeps);
-
         },
         movePhoto: function(d){
             d.audience_movePhoto();
         },
         cutToTV: function(d){
 
-            // MODULAR & DECLARATIVE
-            d.tryCut2TV(_cutLovers)
-             .otherwise(_cutHats)
+            d.tryCut2TV(_cutHats)
              .otherwise(_cutPeeps);
 
             // And whatever happens, just go to the next stage
@@ -109,6 +98,20 @@ function Stage_Lovers(self){
 ////// DECLARATIVE CHYRON MODULES /////
 ///////////////////////////////////////
 ///////////////////////////////////////
+
+// Shapes getting along: nobody wants to watch that.
+function _chyFriends(d){
+    var p = d.photoData;
+    var caught = d.caught({
+        friend: {_CLASS_:"FriendPeep"}
+    });
+    if(caught.friend){
+        p.audience = 0;
+        d.chyron = d.scene.friendsAreTraitors ? textStrings["soberShapes"] : textStrings["friendsPlaying"];
+        return true;
+    }
+    return false;
+}
 
 function _chyLovers(d){
     var p = d.photoData;

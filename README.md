@@ -1,10 +1,41 @@
-# DEAR ASPIRING TRANSLATORS, PLEASE CHECK THE MAIN PAGE DESCRIPTION FIRST TO SEE IF YOUR TRANSLATION ALREADY EXISTS: https://ncase.itch.io/wbwwb (also check the Issues to see if your translation is already being worked on - collaborate with them if they're stuck!)
+# We Become What We're Told / 我们成为被告知的样子
 
-*a game about news cycles, vicious cycles, infinite cycles*
+*A remix of Nicky Case's [We Become What We Behold](https://ncase.itch.io/wbwwb).*
+*改编自 Nicky Case 的《We Become What We Behold》。*
 
-**[PLAY](https://ncase.itch.io/wbwwb)**
+A 6-minute game about how headlines choose which identities to show, and who gains from it.
+一个关于新闻标题如何选择身份、以及谁从中获利的六分钟小游戏。
+
+### What's different in this remix / 改编了什么
+
+- **A third shape**: triangles live in town too. One of them is a smiling politician in a hat.
+  **第三种形状**：小镇里多了小三角，其中一个是戴帽子、一直在笑的政客。
+- **Friends**: a circle, a square and a triangle play together. They never take sides, and get yelled at as "traitors" later.
+  **朋友**：一个小圆、一个小方、一个小三角一起玩。他们从不站队，后来被自己人当成"叛徒"大吼。
+- **Shouting only makes people uneasy.** Killings are what change things.
+  **吵架只会让人不安**，真正改变局面的是命案。
+- **You pick the headline.** After a killing, choose between a headline that leaves the shapes out and one that names them.
+  Leave them out: people mourn and leave flowers. Name them: people march (STOP CIRCLE HATE / SQUARE LIVES MATTER).
+  Refuse too often and the network overrides you. The politician stands at the front of both marches.
+  **标题由你来选**。命案之后，在"不写身份"和"写出身份"两个标题之间选择。
+  不写：大家献花悼念；写出：大家上街游行。一直拒绝的话，台里会替你改掉。政客会站在两支队伍的最前面。
+
+Circles and squares are deliberately abstract shapes, not skin colours.
+圆和方是刻意保持抽象的形状，而不是肤色。
+
+### Play / 运行
+
+Open `index.html` through any local web server, e.g. `python3 -m http.server`, then visit:
+用任意本地服务器打开 `index.html`，例如 `python3 -m http.server`，然后访问：
+
+- `http://localhost:8000/?lang=zh` — 简体中文
+- `http://localhost:8000/?lang=en` — English
+
+(`?scene=Game` skips the title screens, for testing. / `?scene=Game` 跳过开场，方便测试。)
 
 ---
+
+## Original README (Nicky Case)
 
 ### Made with open culture, for open culture!
 

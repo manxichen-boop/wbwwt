@@ -62,31 +62,27 @@ function World(scene, options){
 	};
 	self.addBalancedPeeps = function(howMany){
 
-		// Count circles & squares...
-		var circleCount = 0;
-		var squareCount = 0;
+		// Count each shape. Triangles are fewer: about half as many.
+		var weights = {circle:1, square:1, triangle:0.5};
+		var counts = {circle:0, square:0, triangle:0};
 		for(var i=0;i<self.peeps.length;i++){
 			var p = self.peeps[i];
 			if(p._CLASS_!="NormalPeep") continue;
-			if(p.type=="circle") circleCount++;
-			if(p.type=="square") squareCount++;
+			if(counts[p.type]!==undefined) counts[p.type]++;
 		}
 
-		// Add how many?
 		howMany = howMany || 1;
 		for(var i=0;i<howMany;i++){
+			var best = null;
+			for(var type in weights){
+				var score = counts[type]/weights[type];
+				if(best===null || score<counts[best]/weights[best]) best=type;
+			}
 			var peep = new NormalPeep(self.scene);
-			// ADD TO BALANCE 'EM!
-			if(circleCount<squareCount){
-	        	peep.setType("circle");
-	        	circleCount++;
-	        }else{
-	        	peep.setType("square");
-	        	squareCount++;
-	        }
-	        self.addPeep(peep);
-	    }
-
+			peep.setType(best);
+			counts[best]++;
+			self.addPeep(peep);
+		}
 
 	};
 	self.replacePeep = function(oldPeep, newPeep){

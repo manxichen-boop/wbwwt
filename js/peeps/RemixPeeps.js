@@ -159,12 +159,15 @@ function FriendPeep(scene){
 	self.callbacks.update = function(){
 		var g = self.group;
 		if(!g || self.shocked) return;
+		// Ring-around-the-rosie: spinning in a circle together, hopping
 		var t = g.t + self.phase;
-		var tx = g.x + Math.cos(t)*45;
-		var ty = g.y + Math.sin(t)*22;
+		var tx = g.x + Math.cos(t)*55;
+		var ty = g.y + Math.sin(t)*26;
 		var dx = tx-self.x, dy = ty-self.y;
 		self.direction = Math.atan2(dy,dx);
-		self.speed = Math.min(2.5, Math.sqrt(dx*dx+dy*dy)*0.08);
+		self.speed = Math.min(3.5, Math.sqrt(dx*dx+dy*dy)*0.15);
+		self.flip = (Math.sin(t)>0) ? 1 : -1; // face along the circle
+		if(Math.floor(g.t*10)%12==Math.floor(self.phase*2)%12) self.bounce = 1.3; // hop!
 		if(!self.shocked && self.faceMC.currentFrame==0) self.faceMC.gotoAndStop(6);
 	};
 	self.callbacks.startWalking = function(){
@@ -199,11 +202,28 @@ function FriendGroup(scene, types, x, y){
 	self.graphics = new PIXI.Container();
 	self.width = 0;
 	self.height = 0;
+	// Little music notes float up while they play
+	var notes = [];
 	self.update = function(){
-		self.t += 0.03;
+		if(Math.floor(self.t*20)%30==0 && notes.length<4){
+			var n = new PIXI.Text(Math.random()<0.5 ? "♪" : "♫", {font:"bold 28px Poppins", fill:"#555555"});
+			n.anchor.x = n.anchor.y = 0.5;
+			n.x = self.x + (Math.random()-0.5)*80;
+			n.y = self.y - 70;
+			n.alpha = 1;
+			self.graphics.addChild(n);
+			notes.push(n);
+		}
+		notes = notes.filter(function(n){
+			n.y -= 0.6;
+			n.alpha -= 0.012;
+			if(n.alpha<=0){ self.graphics.removeChild(n); return false; }
+			return true;
+		});
+		self.t += 0.05;
 		self.dir += (Math.random()-0.5)*0.05;
-		self.x += Math.cos(self.dir)*0.4;
-		self.y += Math.sin(self.dir)*0.4;
+		self.x += Math.cos(self.dir)*0.25;
+		self.y += Math.sin(self.dir)*0.25;
 		if(self.x<150 && Math.cos(self.dir)<0) self.dir = Math.PI-self.dir;
 		if(self.x>810 && Math.cos(self.dir)>0) self.dir = Math.PI-self.dir;
 		if(self.y<150 && Math.sin(self.dir)<0) self.dir = -self.dir;

@@ -41,7 +41,7 @@ var textStrings_EN = {
 	"murderRace_circle": "A CIRCLE WAS KILLED BY A SQUARE",
 	"murderRace_square": "A SQUARE WAS KILLED BY A CIRCLE",
 	"mourning": "(locals leave flowers. ratings: falling.)",
-	"memorial": "a memorial. nobody's watching.",
+	"memorial": "a memorial... and... flowers",
 	"politician_circle": "\"I STAND WITH CIRCLES!\"",
 	"politician_square": "\"I STAND WITH SQUARES!\"",
 	"politicianIdle": "a politician, smiling",
@@ -49,7 +49,7 @@ var textStrings_EN = {
 	"sign_square": "SQUARE\nLIVES\nMATTER",
 	"marchCircles": "CIRCLES MARCH: STOP CIRCLE HATE",
 	"marchSquares": "SQUARES MARCH: SQUARE LIVES MATTER",
-	"soberShapes": "why are they still hanging out with *them*?",
+	"soberShapes": "why are they still hanging out together?",
 
 	// Act 2: escalation
 	"everyoneHates": "EVERYONE HATES EVERYONE!!1!",
@@ -68,8 +68,8 @@ var textStrings_EN = {
 
 	// MANIFESTO
 	"manifesto": [
-		"same story. add their shape: news. leave it out: also news.",
-		"we never lie. we just choose which truths to print.",
+		"same story. leave out their shape, or name it.",
+		"we never lie. we just choose.",
 		"someone always wins when you hate each other.",
 		"WHO SHOULD YOU HATE? WE'LL TELL YOU."
 	],
@@ -123,7 +123,7 @@ var textStrings_ZH = {
 	"justMissed": "哎呀，差一点就拍到了",
 	"somethingInteresting": "（你得拍到他们在做些*有意思*的事……）",
 	"whoIsScreaming": "（你得拍到是谁在冲他们大吼）",
-	"circleFearsSquares": "小圆在小方身边感到不安",
+	"circleFearsSquares": "小圆对小方感到不安",
 	"whoScaresThem": "（你还得拍到*是谁*吓到了他们）",
 	"areTheyScared": "（你得拍到他们*正在*被小方吓到）",
 	"squaresSnubCircles": "小方冷落小圆",
@@ -138,15 +138,15 @@ var textStrings_ZH = {
 	"murderRace_circle": "一名小圆被小方杀害",
 	"murderRace_square": "一名小方被小圆杀害",
 	"mourning": "（居民献花悼念。收视率：下跌中。）",
-	"memorial": "一处悼念现场。没人在看。",
-	"politician_circle": "\"我与小圆站在一起！\"",
-	"politician_square": "\"我与小方站在一起！\"",
+	"memorial": "一处悼念现场……以及……花",
+	"politician_circle": "\"我支持小圆！\"",
+	"politician_square": "\"我支持小方！\"",
 	"politicianIdle": "一位微笑的政客",
 	"sign_circle": "STOP\nCIRCLE\nHATE",
 	"sign_square": "SQUARE\nLIVES\nMATTER",
 	"marchCircles": "小圆上街：STOP CIRCLE HATE",
 	"marchSquares": "小方上街：SQUARE LIVES MATTER",
-	"soberShapes": "他们怎么还跟*那些人*混在一起？",
+	"soberShapes": "他们怎么还混在一起？",
 
 	// 第二幕：升级
 	"everyoneHates": "所有人都恨所有人！！1！",
@@ -165,8 +165,8 @@ var textStrings_ZH = {
 
 	// 结尾独白
 	"manifesto": [
-		"同一件事，写出身份是新闻，删掉身份也是新闻。",
-		"我们从不说谎，我们只是挑选哪些是真的。",
+		"同一件事，删掉身份还是写出身份。",
+		"我们从不说谎，我们只是挑选。",
 		"你们互相仇恨的时候，总有人在赢。",
 		"该恨谁？我们来告诉你。"
 	],

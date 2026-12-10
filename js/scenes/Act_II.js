@@ -771,31 +771,37 @@ function Stage_Killings(self){
                 var type = p.body.victimType;
                 p.body.isFresh = false;
 
-                // The victim's side gets angry...
+                // The victim's side gets angry, picks up signs, and forms a march right away.
+                // (they watch the TV first, then walk over to their corner, led by their politician)
                 var world = self.world;
-                var marchers = [];
+                var march = marches[type];
+                if(!march){
+                    var cx = (type=="circle") ? 220 : 740;
+                    march = new MarchGroup(self, type, cx, 400);
+                    marches[type] = march;
+                }
                 d.audience_cutToTV(function(peep){
                     var marcher = new AngryPeep(self, peep.type);
                     world.replacePeep(peep, marcher);
+                    march.join(marcher, textStrings["sign_"+type]);
                     marcher.watchTV();
-                    marchers.push(marcher);
                 });
 
-                // ...and after watching, they march together. The politician is right at the front.
-                Tween_get({}).wait(_s(Director.ZOOM_OUT_1_TIME + Director.SEE_VIEWERS_TIME + 1.5)).call(function(){
-                    var march = marches[type];
-                    if(!march){
-                        var cx = (type=="circle") ? 220 : 740;
-                        march = new MarchGroup(self, type, cx, 400);
-                        marches[type] = march;
-                    }
-                    marchers.forEach(function(m){
-                        if(world.peeps.indexOf(m)>=0) march.join(m, textStrings["sign_"+type]);
-                    });
-                    self.world.peeps.filter(function(p){
-                        return p._CLASS_=="PoliticianPeep" && p.assignedSide==type;
-                    }).forEach(function(p){ p.bounce = 1.6; });
+                // Not enough watchers around? Recruit a couple more of that shape.
+                var recruits = world.peeps.filter(function(peep){
+                    return peep._CLASS_=="NormalPeep" && peep.type==type && !peep.isWatching && !peep.isMourning;
+                }).slice(0, Math.max(0, 4-march.members.length));
+                recruits.forEach(function(peep){
+                    var marcher = new AngryPeep(self, peep.type);
+                    world.replacePeep(peep, marcher);
+                    march.join(marcher, textStrings["sign_"+type]);
+                    marcher.HACK_JUMPSTART();
                 });
+
+                self.world.peeps.filter(function(p){
+                    return p._CLASS_=="PoliticianPeep" && p.assignedSide==type;
+                }).forEach(function(p){ p.bounce = 1.6; });
+
                 marched[type] = true;
                 _afterHeadline();
                 return;

@@ -62,8 +62,8 @@ function World(scene, options){
 	};
 	self.addBalancedPeeps = function(howMany){
 
-		// Count each shape. Triangles are fewer: about half as many.
-		var weights = {circle:1, square:1, triangle:0.5};
+		// Count each shape.
+		var weights = {circle:1, square:1}; // triangles only appear as the politician & a friend
 		var counts = {circle:0, square:0, triangle:0};
 		for(var i=0;i<self.peeps.length;i++){
 			var p = self.peeps[i];

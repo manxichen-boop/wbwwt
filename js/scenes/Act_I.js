@@ -11,7 +11,7 @@ function Stage_Start(self){
 
     // Create Peeps
     self.world.clearPeeps();
-    self.world.addBalancedPeeps(20);
+    self.world.addBalancedPeeps(16);
 
 }
 

@@ -1,5 +1,6 @@
 Game.addToManifest({
 	bg_preload: "sprites/bg_preload.png",
+	bg_preload_zh: "sprites/bg_preload_zh.png",
 	bg_preload_2: "sprites/bg_preload_2.png",
 	preload_play: "sprites/misc/preload_play.json"
 }, true);
@@ -10,7 +11,7 @@ function Scene_Preloader(){
 	Scene.call(self);
 
 	// Background!
-	Game.stage.addChild(MakeSprite("bg_preload"));
+	Game.stage.addChild(MakeSprite((GAME_LANG=="zh") ? "bg_preload_zh" : "bg_preload"));
 
 	// RECURSIVE SCREEN
 	var renderTexturePoolIndex = 0;
@@ -29,13 +30,6 @@ function Scene_Preloader(){
 	// Background! #2
 	Game.stage.addChild(MakeSprite("bg_preload_2"));
 
-	// Chinese subtitle under the title
-	if(GAME_LANG=="zh"){
-		var subtitle = new PIXI.Text("我们成为被告知的样子", {font:"30px Poppins", fill:"#FFFFFF"});
-		subtitle.x = 89;
-		subtitle.y = 168;
-		Game.stage.addChild(subtitle);
-	}
 
 	// Loading Bar
 	var bar = MakeMovieClip("preload_play");

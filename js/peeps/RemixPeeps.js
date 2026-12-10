@@ -17,28 +17,31 @@ function addSign(peep, text){
 
 	var sign = new PIXI.Container();
 
+	// Placard text: one word per line
+	var label = new PIXI.Text(text, {font:"bold 34px Poppins", fill:"#CC2222", align:"center", lineHeight:34});
+	label.scale.x = label.scale.y = 0.36;
+	label.anchor.x = 0.5;
+	label.anchor.y = 0.5;
+	var w = label.width + 10;
+	var h = label.height + 8;
+	var top = -78-h;
+
 	// Stick
 	var stick = new PIXI.Graphics();
-	stick.lineStyle(3, 0x666666, 1);
-	stick.moveTo(18, -40);
-	stick.lineTo(18, -88);
+	stick.lineStyle(3, 0x8B6B4A, 1);
+	stick.moveTo(16, -40);
+	stick.lineTo(16, top+h/2);
 	sign.addChild(stick);
 
 	// Board
-	var label = new PIXI.Text(text, {font:"bold 30px Poppins", fill:"#CC2222", align:"center"});
-	label.scale.x = label.scale.y = 0.4;
-	label.anchor.x = 0.5;
-	label.anchor.y = 0.5;
-	var w = label.width + 12;
-	var h = label.height + 8;
 	var board = new PIXI.Graphics();
 	board.lineStyle(2.5, 0x666666, 1);
 	board.beginFill(0xFFFFFF);
-	board.drawRect(18-w/2, -88-h, w, h);
+	board.drawRect(16-w/2, top, w, h);
 	board.endFill();
 	sign.addChild(board);
-	label.x = 18;
-	label.y = -88-h/2;
+	label.x = 16;
+	label.y = top+h/2;
 	sign.addChild(label);
 
 	peep.graphics.addChild(sign);
@@ -50,10 +53,82 @@ function addSign(peep, text){
 	peep.callbacks.update = function(self){
 		if(_oldUpdate) _oldUpdate(self);
 		sign.scale.x = (peep.flip<0) ? -1 : 1;
-		sign.x = 0;
 	};
 
 	return sign;
+
+}
+
+///////////////////////////////////////
+// MARCH //////////////////////////////
+///////////////////////////////////////
+
+// A march: one shape only, walking slowly together in rows behind a point.
+function MarchGroup(scene, type, x, y){
+
+	var self = this;
+	self._CLASS_ = "MarchGroup";
+	self.type = type;
+	self.x = x;
+	self.y = y;
+	self.dir = (x<Game.width/2) ? 0 : Math.PI;
+	self.members = [];
+	self.graphics = new PIXI.Container();
+	self.width = 0;
+	self.height = 0;
+
+	scene.marchGroups = scene.marchGroups || [];
+	scene.marchGroups.push(self);
+
+	self.update = function(){
+		self.dir += (Math.random()-0.5)*0.02;
+		self.x += Math.cos(self.dir)*0.45;
+		self.y += Math.sin(self.dir)*0.45;
+		// Each march keeps to its own half of town
+		var L = (type=="circle") ? 190 : 560;
+		var R = (type=="circle") ? 400 : 770;
+		if(self.x<L && Math.cos(self.dir)<0) self.dir = Math.PI-self.dir;
+		if(self.x>R && Math.cos(self.dir)>0) self.dir = Math.PI-self.dir;
+		if(self.y<190 && Math.sin(self.dir)<0) self.dir = -self.dir;
+		if(self.y>440 && Math.sin(self.dir)>0) self.dir = -self.dir;
+		// forget members that are gone
+		self.members = self.members.filter(function(m){
+			return scene.world.peeps.indexOf(m)>=0 && m.march==self;
+		});
+	};
+
+	// Where should member #i stand? Rows of 3, behind the front.
+	self.slot = function(i){
+		var row = Math.floor(i/3)+1;
+		var col = (i%3)-1;
+		var bx = -Math.cos(self.dir), by = -Math.sin(self.dir);
+		var sx = -by, sy = bx; // sideways
+		return {
+			x: self.x + bx*row*48 + sx*col*48,
+			y: self.y + by*row*30 + sy*col*24
+		};
+	};
+
+	self.join = function(peep, signText){
+		if(!peep.sign) addSign(peep, signText);
+		peep.march = self;
+		self.members.push(peep);
+		var _update = peep.callbacks.update;
+		peep.callbacks.update = function(p){
+			if(_update) _update(p);
+			if(peep.march!=self || peep.isShouting || peep.isWatching) return;
+			var i = self.members.indexOf(peep);
+			if(i<0) return;
+			var t = self.slot(i);
+			var dx = t.x-peep.x, dy = t.y-peep.y;
+			var dist = Math.sqrt(dx*dx+dy*dy);
+			peep.direction = Math.atan2(dy,dx);
+			peep.speed = Math.min(1.1, dist*0.05); // slower than normal
+			if(dist<4) peep.speed = 0;
+		};
+	};
+
+	scene.world.addProp(self);
 
 }
 
@@ -326,39 +401,53 @@ function PoliticianPeep(scene){
 	self.setType("triangle");
 	self.hatMC.gotoAndStop(15); // hat on
 	self.faceMC.gotoAndStop(6); // ^_^
+	self.loop = false;
+
+	// The hat sits on the triangle's tip: raise it & draw it on top
+	self.hatMC.y -= 14;
+	self.graphics.addChild(self.hatMC);
 
 	self.side = null; // which shape he's "standing with" right now
-	self.x = Game.width+50;
-	self.y = 120 + Math.random()*300;
+	self.x = Game.width+40;
+	self.y = 300;
 
 	var waveTimer = 0;
+	var switchTimer = 0;
 	self.callbacks.update = function(){
 
-		// Find the marchers on the side he stands with
-		var marchers = [];
-		if(self.side){
-			marchers = scene.world.peeps.filter(function(p){
-				return p.sign && p.type==self.side;
-			});
-		}
+		var groups = (scene.marchGroups||[]).filter(function(g){ return g.members.length>0; });
 
-		if(marchers.length>0){
-			// Go to the front of the march
-			var cx=0, cy=0;
-			marchers.forEach(function(p){ cx+=p.x; cy+=p.y; });
-			cx/=marchers.length; cy/=marchers.length;
-			var lead = marchers[0];
-			var tx = cx + Math.cos(lead.direction)*70;
-			var ty = cy + Math.sin(lead.direction)*35;
+		// With two marches, he runs back and forth between them
+		if(groups.length>0){
+			switchTimer++;
+			var current = groups.filter(function(g){ return g.type==self.side; })[0];
+			if(!current || (groups.length>1 && switchTimer>_s(9))){
+				switchTimer = 0;
+				var others = groups.filter(function(g){ return g!=current; });
+				current = others[0] || groups[0];
+				self.side = current.type;
+				self.bounce = 1.5;
+			}
+			var tx = current.x + Math.cos(current.dir)*30;
+			var ty = current.y + Math.sin(current.dir)*15;
 			var dx = tx-self.x, dy = ty-self.y;
 			var dist = Math.sqrt(dx*dx+dy*dy);
 			self.direction = Math.atan2(dy,dx);
-			self.speed = Math.min(3, dist*0.05);
-			self.isWalking = dist>8;
+			self.isWalking = true;
+			self.speed = (dist>40) ? 3 : Math.min(1.1, dist*0.05);
+			if(dist<4) self.speed = 0;
 		}else{
 			// Otherwise just stroll near the TV, smiling
-			self.stayWithinRect({l:150, r:810, t:120, b:470}, 0.1);
-			self.speed = 1;
+			self.isWalking = true;
+			var dx = (Game.width/2+90)-self.x, dy = (Game.height/2+60)-self.y;
+			var dist = Math.sqrt(dx*dx+dy*dy);
+			if(dist>60){
+				self.direction = Math.atan2(dy,dx);
+				self.speed = 2;
+			}else{
+				self.direction += (Math.random()-0.5)*0.3;
+				self.speed = 0.6;
+			}
 		}
 
 		// Wave & bounce

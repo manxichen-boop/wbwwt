@@ -105,10 +105,10 @@ function Director(scene){
 
 		// A note (e.g. the network overriding you)
 		if(choice.note){
-			var note = new PIXI.Text(choice.note, {font:"20px Poppins", fill:"#FFDD55", align:"center"});
+			var note = new PIXI.Text(choice.note, {font:"bold 30px Poppins", fill:"#FFDD55", align:"center", stroke:"#000000", strokeThickness:4});
 			note.anchor.x = 0.5;
 			note.x = Game.width/2;
-			note.y = 318;
+			note.y = 300;
 			ui.addChild(note);
 		}
 

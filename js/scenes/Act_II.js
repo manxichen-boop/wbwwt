@@ -155,7 +155,7 @@ function Stage_Nervous(self, HACK){
                     self.world.addBalancedPeeps(1); // Add with moar!
                     d.audience_cutToTV(); // Show audience watching!
                     p.caughtNervous.kill(); // Get rid of nervous
-                    Stage_Murder(self, "square", "circle", Stage_Murder_Second); // Next stage: a killing
+                    Stage_Killings(self); // Next stage: the killings
                     return true;
                 }
                 return false;
@@ -565,29 +565,17 @@ function _getPolitician(scene){
     })[0];
 }
 
-// The second killing goes the other way around
-function Stage_Murder_Second(self){
-    Stage_Murder(self, "circle", "square", Stage_Angry_Escalation_Remix);
-}
-
-// After both marches: everyone gets angry, as in the original.
-function Stage_Angry_Escalation_Remix(self){
-    // The first marchers already got angry, no need to jumpstart.
-    Stage_Angry_Escalation(self);
-}
-
 /*****
-A peep of killerType kills a peep of victimType.
-Photograph the scene, then pick the headline:
-- leave the shapes out: the victim's side mourns. Ratings fall. Another killing comes.
-- name the shapes: the victim's side marches. The politician joins them.
-On the 3rd killing, the network won't let you leave the shapes out.
+THE KILLINGS. Balanced: they take turns.
+  #1 a square kills a circle, #2 a circle kills a square, #3 square kills circle, #4 circle kills square.
+After each one, photograph the scene & pick the headline:
+- leave the shapes out: the victim's side mourns, leaves flowers.
+- name the shapes: the victim's side marches (one shape, walking slowly together), led by the politician.
+A side's SECOND killing: if they haven't marched yet, the TV network won't let you leave the shapes out.
+Once BOTH sides are marching: on to the escalation. (So: 2 to 4 killings.)
+Only the newest body stays on screen.
 *****/
-function Stage_Murder(self, killerType, victimType, nextStage, HACK){
-
-    if(HACK){
-        // nothing to set up
-    }
+function Stage_Killings(self){
 
     // Hats are over.
     self.world.peeps.slice(0).filter(function(peep){
@@ -600,52 +588,81 @@ function Stage_Murder(self, killerType, victimType, nextStage, HACK){
     self.friendsAreTraitors = true;
 
     // A few more friends who won't take sides
-    if(killerType=="square"){
-        new FriendGroup(self, ["circle","triangle","circle"], 660, 400);
-    }
+    new FriendGroup(self, ["circle","square","circle"], 660, 420);
 
-    var round = 0;
-    var MAX_PLAIN = 2; // you can refuse twice. the 3rd time, it's out of your hands.
-    var killer = null;
+    // The politician is already in town, smiling.
+    if(!_getPolitician(self)) self.world.addPeep(new PoliticianPeep(self));
+
+    var nextVictim = "circle";
+    var killsOf = {circle:0, square:0};
+    var marched = {circle:false, square:false};
+    var marches = {};
     var body = null;
-    var done = false;
+    var busy = false; // a killing is in progress / waiting to be photographed
+    var finished = false;
 
-    // Pick someone to kill: an ordinary, visible peep of victimType
-    var _pickVictim = function(){
+    var _other = function(type){ return (type=="circle") ? "square" : "circle"; };
+
+    // Pick someone to kill: an ordinary, visible peep
+    var _pickVictim = function(type){
+        var ok = function(p){
+            return p._CLASS_=="NormalPeep" && p.type==type && !p.isWatching && !p.isMourning;
+        };
         var candidates = self.world.peeps.filter(function(p){
-            return p._CLASS_=="NormalPeep" && p.type==victimType && !p.isWatching
-                && p.x>180 && p.x<780 && p.y>170 && p.y<460;
+            return ok(p) && p.x>200 && p.x<760 && p.y>180 && p.y<450;
         });
+        if(candidates.length==0) candidates = self.world.peeps.filter(ok);
         if(candidates.length==0){
-            candidates = self.world.peeps.filter(function(p){
-                return p._CLASS_=="NormalPeep" && p.type==victimType;
-            });
-        }
-        if(candidates.length==0){
-            self.world.addBalancedPeeps(3);
-            return _pickVictim();
+            var peep = new NormalPeep(self);
+            peep.setType(type);
+            peep.x = 300+Math.random()*360;
+            peep.y = 200+Math.random()*200;
+            self.world.addPeep(peep);
+            return peep;
         }
         return candidates[Math.floor(Math.random()*candidates.length)];
     };
 
-    var _startRound = function(){
-        if(done) return;
+    // Clear older bodies & blood: only the newest killing stays on screen
+    var _clearOldBodies = function(){
+        self.world.props.slice(0).filter(function(prop){
+            return prop._CLASS_=="DeadBody" || prop._CLASS_=="Gore";
+        }).forEach(function(prop){
+            var i = self.world.props.indexOf(prop);
+            if(i>=0) self.world.props.splice(i,1);
+            if(prop.graphics.parent) prop.graphics.parent.removeChild(prop.graphics);
+        });
+        self.world.bg.slice(0).filter(function(bg){
+            return bg._CLASS_=="Blood";
+        }).forEach(function(blood){
+            self.world.bg.splice(self.world.bg.indexOf(blood),1);
+            self.world.layers.bg.removeChild(blood.graphics);
+        });
+    };
+
+    var _startKilling = function(){
+        if(finished) return;
+        busy = true;
+        _clearOldBodies();
         body = null;
-        var victim = _pickVictim();
-        killer = new KillerPeep(self, killerType, victim, function(b){
+        var victimType = nextVictim;
+        nextVictim = _other(nextVictim);
+        var victim = _pickVictim(victimType);
+        var killer = new KillerPeep(self, _other(victimType), victim, function(b){
             body = b;
+            killsOf[victimType]++;
         });
         self.world.addPeep(killer);
     };
 
-    // Start after a moment
-    Tween_get({}).wait(_s(BEAT*2)).call(_startRound);
+    Tween_get({}).wait(_s(BEAT*2)).call(_startKilling);
 
     // The headline choice
     var _offerChoice = function(d, theBody){
 
         var p = d.photoData;
-        var forced = (round>=MAX_PLAIN);
+        var victimType = theBody.victimType;
+        var forced = (killsOf[victimType]>=2 && !marched[victimType]);
 
         d.choice = {
             title: textStrings["chooseHeadline"],
@@ -679,12 +696,21 @@ function Stage_Murder(self, killerType, victimType, nextStage, HACK){
 
     };
 
+    var _afterHeadline = function(){
+        busy = false;
+        if(marched.circle && marched.square){
+            finished = true;
+            Stage_Angry_Escalation(self);
+        }else{
+            Tween_get({}).wait(_s(BEAT*7)).call(_startKilling);
+        }
+    };
+
     // Director
     self.director.callbacks = {
         takePhoto: function(d){
 
             d.tryChyron(function(d){
-                var p = d.photoData;
                 var caught = d.caught({
                     body: {_CLASS_:"DeadBody", isFresh:true},
                     killer: {_CLASS_:"KillerPeep"}
@@ -700,10 +726,10 @@ function Stage_Murder(self, killerType, victimType, nextStage, HACK){
                 return false;
             })
             .otherwise(_chyPolitician)
+            .otherwise(_chyMarch)
             .otherwise(_chyMemorial)
             .otherwise(_chyFriends)
             .otherwise(_chyAngry)
-            .otherwise(_chyHats)
             .otherwise(function(d){
                 // a body somewhere, but not caught on camera
                 if(body && body.isFresh){
@@ -736,43 +762,42 @@ function Stage_Murder(self, killerType, victimType, nextStage, HACK){
                         _goMourn(peep, memorial);
                     }, _s(WAIT));
                 });
-
-                // The politician shows up. Ratings are falling...
-                if(!_getPolitician(self)){
-                    self.world.addPeep(new PoliticianPeep(self));
-                }
-
-                // ...so: another killing.
-                round++;
-                Tween_get({}).wait(_s(BEAT*8)).call(_startRound);
+                _afterHeadline();
                 return;
 
             }
 
             if(p.result=="race"){
 
-                done = true;
+                var type = p.body.victimType;
                 p.body.isFresh = false;
 
-                // The victim's side gets angry and marches with signs
+                // The victim's side gets angry...
                 var world = self.world;
+                var marchers = [];
                 d.audience_cutToTV(function(peep){
                     var marcher = new AngryPeep(self, peep.type);
                     world.replacePeep(peep, marcher);
-                    addSign(marcher, textStrings["sign_"+victimType]);
                     marcher.watchTV();
+                    marchers.push(marcher);
                 });
 
-                // ...and the politician is right at the front.
-                var politician = _getPolitician(self);
-                if(!politician){
-                    politician = new PoliticianPeep(self);
-                    self.world.addPeep(politician);
-                }
-                politician.standWith(victimType);
-
-                // On to the next part
-                nextStage(self);
+                // ...and after watching, they march together. The politician is right at the front.
+                Tween_get({}).wait(_s(Director.ZOOM_OUT_1_TIME + Director.SEE_VIEWERS_TIME + 1.5)).call(function(){
+                    var march = marches[type];
+                    if(!march){
+                        var cx = (type=="circle") ? 290 : 670;
+                        march = new MarchGroup(self, type, cx, 300);
+                        marches[type] = march;
+                    }
+                    marchers.forEach(function(m){
+                        if(world.peeps.indexOf(m)>=0) march.join(m, textStrings["sign_"+type]);
+                    });
+                    var politician = _getPolitician(self);
+                    if(politician) politician.standWith(type);
+                });
+                marched[type] = true;
+                _afterHeadline();
                 return;
 
             }
@@ -785,6 +810,17 @@ function Stage_Murder(self, killerType, victimType, nextStage, HACK){
         }
     };
 
+}
+
+function _chyMarch(d){
+    var caught = d.caught({
+        marcher: {_CLASS_:"AngryPeep", isShouting:false}
+    });
+    if(caught.marcher && caught.marcher.march){
+        d.chyron = textStrings[(caught.marcher.type=="circle") ? "marchCircles" : "marchSquares"];
+        return true;
+    }
+    return false;
 }
 
 // Walk to the memorial, stand there sadly a while, then go on.

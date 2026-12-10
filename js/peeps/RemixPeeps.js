@@ -92,11 +92,13 @@ function MarchGroup(scene, type, x, y){
 		if(self.x>R && Math.cos(self.dir)>0) self.dir = Math.PI-self.dir;
 		if(self.y<330 && Math.sin(self.dir)<0) self.dir = -self.dir;
 		if(self.y>420 && Math.sin(self.dir)>0) self.dir = -self.dir;
-		// Chanting: every few seconds someone in the march shouts at "the other side"
+		// Chanting: the ones without signs keep shouting along
 		self.chantTimer = (self.chantTimer||0)+1;
-		if(self.chantTimer>_s(3.5) && self.members.length>0){
+		if(self.chantTimer>_s(1.5) && self.members.length>0){
 			self.chantTimer = 0;
-			var m = self.members[Math.floor(Math.random()*self.members.length)];
+			var shouters = self.members.filter(function(m){ return !m.sign; });
+			if(shouters.length==0) shouters = self.members;
+			var m = shouters[Math.floor(Math.random()*shouters.length)];
 			if(m.chant) m.chant(type=="circle");
 		}
 
@@ -119,7 +121,9 @@ function MarchGroup(scene, type, x, y){
 	};
 
 	self.join = function(peep, signText){
-		if(!peep.sign) addSign(peep, signText);
+		// Only the first three hold signs. The rest shout along.
+		var signs = self.members.filter(function(m){ return m.sign; }).length;
+		if(!peep.sign && signs<3) addSign(peep, signText);
 		peep.march = self;
 		peep.goThroughSpots = true;
 		self.members.push(peep);

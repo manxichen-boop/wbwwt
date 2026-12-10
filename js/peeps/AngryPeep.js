@@ -60,6 +60,20 @@ function AngryPeep(scene, type){
         self.wander = Math.random()*0.1-0.05;
     };
 
+    // Marchers chant: a shout with nobody in front of them (so the camera can catch it)
+    self.chant = function(faceRight){
+        if(self.isShouting || self.isWatching) return;
+        self.flip = faceRight ? 1 : -1;
+        self.bounce = 1.7;
+        MODE = MODE_SHOUT;
+        self.isWalking = false;
+        self.isShouting = true;
+        var shout = Game.sounds.shout;
+        shout.volume(0.25);
+        shout.play();
+        self.gracePeriod = _s(2.5);
+    };
+
     self.callbacks.update = function(){
         
         // Animate on doubles! ...or... TRIPLES?

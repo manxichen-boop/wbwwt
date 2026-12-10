@@ -71,7 +71,7 @@ function MarchGroup(scene, type, x, y){
 	self.type = type;
 	self.x = x;
 	self.y = y;
-	self.dir = (x<Game.width/2) ? 0 : Math.PI;
+	self.dir = (type=="circle") ? -Math.PI/2 : -Math.PI/2; // march "up" the screen, rows behind
 	self.members = [];
 	self.graphics = new PIXI.Container();
 	self.width = 0;
@@ -84,13 +84,22 @@ function MarchGroup(scene, type, x, y){
 		self.dir += (Math.random()-0.5)*0.02;
 		self.x += Math.cos(self.dir)*0.45;
 		self.y += Math.sin(self.dir)*0.45;
-		// Each march keeps to its own half of town
-		var L = (type=="circle") ? 190 : 560;
-		var R = (type=="circle") ? 400 : 770;
+		// Each march keeps to its own corner: circles bottom-left, squares bottom-right.
+		// (away from the TV, the other march, and the peace-lovers up top)
+		var L = (type=="circle") ? 170 : 690;
+		var R = (type=="circle") ? 270 : 790;
 		if(self.x<L && Math.cos(self.dir)<0) self.dir = Math.PI-self.dir;
 		if(self.x>R && Math.cos(self.dir)>0) self.dir = Math.PI-self.dir;
-		if(self.y<190 && Math.sin(self.dir)<0) self.dir = -self.dir;
-		if(self.y>440 && Math.sin(self.dir)>0) self.dir = -self.dir;
+		if(self.y<330 && Math.sin(self.dir)<0) self.dir = -self.dir;
+		if(self.y>420 && Math.sin(self.dir)>0) self.dir = -self.dir;
+		// Chanting: every few seconds someone in the march shouts at "the other side"
+		self.chantTimer = (self.chantTimer||0)+1;
+		if(self.chantTimer>_s(3.5) && self.members.length>0){
+			self.chantTimer = 0;
+			var m = self.members[Math.floor(Math.random()*self.members.length)];
+			if(m.chant) m.chant(type=="circle");
+		}
+
 		// forget members that are gone
 		self.members = self.members.filter(function(m){
 			return scene.world.peeps.indexOf(m)>=0 && m.march==self;
@@ -104,14 +113,15 @@ function MarchGroup(scene, type, x, y){
 		var bx = -Math.cos(self.dir), by = -Math.sin(self.dir);
 		var sx = -by, sy = bx; // sideways
 		return {
-			x: self.x + bx*row*48 + sx*col*48,
-			y: self.y + by*row*30 + sy*col*24
+			x: self.x + bx*row*30 + sx*col*44,
+			y: self.y + by*row*30 + sy*col*14
 		};
 	};
 
 	self.join = function(peep, signText){
 		if(!peep.sign) addSign(peep, signText);
 		peep.march = self;
+		peep.goThroughSpots = true;
 		self.members.push(peep);
 		var _update = peep.callbacks.update;
 		peep.callbacks.update = function(p){
@@ -313,6 +323,8 @@ function KillerPeep(scene, type, victim, onKill){
 			_bodyUpdate();
 			if(body.x<120){ body.x=120; body.vx=0; }
 			if(body.x>840){ body.x=840; body.vx=0; }
+			if(body.y<140) body.y=140;
+			if(body.y>480) body.y=480;
 		};
 		body.isFresh = true;
 		scene.world.addProp(body);
@@ -393,7 +405,7 @@ function Memorial(scene, x, y){
 // POLITICIAN /////////////////////////
 ///////////////////////////////////////
 
-function PoliticianPeep(scene){
+function PoliticianPeep(scene, assignedSide){
 
 	var self = this;
 	NormalPeep.apply(self, [scene]);
@@ -407,15 +419,19 @@ function PoliticianPeep(scene){
 	self.hatMC.y -= 14;
 	self.graphics.addChild(self.hatMC);
 
-	self.side = null; // which shape he's "standing with" right now
-	self.x = Game.width+40;
-	self.y = 300;
+	// Each politician "stands with" one shape (there are two of them, looking exactly alike)
+	self.side = assignedSide || null;
+	self.assignedSide = assignedSide || null;
+	self.x = (assignedSide=="circle") ? -40 : Game.width+40;
+	self.y = 430;
 
 	var waveTimer = 0;
 	var switchTimer = 0;
 	self.callbacks.update = function(){
 
-		var groups = (scene.marchGroups||[]).filter(function(g){ return g.members.length>0; });
+		var groups = (scene.marchGroups||[]).filter(function(g){
+			return g.members.length>0 && (!self.assignedSide || g.type==self.assignedSide);
+		});
 
 		// With two marches, he runs back and forth between them
 		if(groups.length>0){
@@ -439,7 +455,8 @@ function PoliticianPeep(scene){
 		}else{
 			// Otherwise just stroll near the TV, smiling
 			self.isWalking = true;
-			var dx = (Game.width/2+90)-self.x, dy = (Game.height/2+60)-self.y;
+			var homeX = (self.assignedSide=="circle") ? Game.width/2-170 : Game.width/2+170;
+			var dx = homeX-self.x, dy = (Game.height-100)-self.y;
 			var dist = Math.sqrt(dx*dx+dy*dy);
 			if(dist>60){
 				self.direction = Math.atan2(dy,dx);
@@ -466,4 +483,18 @@ function PoliticianPeep(scene){
 		self.bounce = 1.6;
 	};
 
+}
+
+
+// Fade a prop out, then take it out of the world
+function fadeOutProp(scene, prop, seconds, isBG){
+	if(prop.fading) return;
+	prop.fading = true;
+	Tween_get(prop.graphics).to({alpha:0}, _s(seconds||1.5)).call(function(){
+		var world = scene.world;
+		var list = isBG ? world.bg : world.props;
+		var i = list.indexOf(prop);
+		if(i>=0) list.splice(i,1);
+		if(prop.graphics.parent) prop.graphics.parent.removeChild(prop.graphics);
+	});
 }

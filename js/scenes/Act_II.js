@@ -294,9 +294,9 @@ function Stage_Angry_Escalation(self, HACK){
             // 6. Everything Else
 
             d.tryChyron(_chyHelping)
-             .otherwise(_chyPolitician)
              .otherwise(_chyProtest)
              .otherwise(_chyAngry)
+             .otherwise(_chyPolitician)
              .otherwise(_chyWeirdo)
              .otherwise(_chyFriends)
              .otherwise(_chyMemorial)
@@ -590,8 +590,9 @@ function Stage_Killings(self){
     // A few more friends who won't take sides
     new FriendGroup(self, ["circle","square","circle"], 660, 420);
 
-    // The politician is already in town, smiling.
-    if(!_getPolitician(self)) self.world.addPeep(new PoliticianPeep(self));
+    // Two politicians are already in town, smiling. One for each side.
+    self.world.addPeep(new PoliticianPeep(self, "circle"));
+    self.world.addPeep(new PoliticianPeep(self, "square"));
 
     var nextVictim = "circle";
     var killsOf = {circle:0, square:0};
@@ -623,20 +624,18 @@ function Stage_Killings(self){
         return candidates[Math.floor(Math.random()*candidates.length)];
     };
 
-    // Clear older bodies & blood: only the newest killing stays on screen
+    // Fade out older bodies & blood: only the newest killing stays on screen
     var _clearOldBodies = function(){
         self.world.props.slice(0).filter(function(prop){
             return prop._CLASS_=="DeadBody" || prop._CLASS_=="Gore";
         }).forEach(function(prop){
-            var i = self.world.props.indexOf(prop);
-            if(i>=0) self.world.props.splice(i,1);
-            if(prop.graphics.parent) prop.graphics.parent.removeChild(prop.graphics);
+            prop.isFresh = false;
+            fadeOutProp(self, prop, 2);
         });
         self.world.bg.slice(0).filter(function(bg){
             return bg._CLASS_=="Blood";
         }).forEach(function(blood){
-            self.world.bg.splice(self.world.bg.indexOf(blood),1);
-            self.world.layers.bg.removeChild(blood.graphics);
+            fadeOutProp(self, blood, 2, true);
         });
     };
 
@@ -786,15 +785,16 @@ function Stage_Killings(self){
                 Tween_get({}).wait(_s(Director.ZOOM_OUT_1_TIME + Director.SEE_VIEWERS_TIME + 1.5)).call(function(){
                     var march = marches[type];
                     if(!march){
-                        var cx = (type=="circle") ? 290 : 670;
-                        march = new MarchGroup(self, type, cx, 300);
+                        var cx = (type=="circle") ? 220 : 740;
+                        march = new MarchGroup(self, type, cx, 400);
                         marches[type] = march;
                     }
                     marchers.forEach(function(m){
                         if(world.peeps.indexOf(m)>=0) march.join(m, textStrings["sign_"+type]);
                     });
-                    var politician = _getPolitician(self);
-                    if(politician) politician.standWith(type);
+                    self.world.peeps.filter(function(p){
+                        return p._CLASS_=="PoliticianPeep" && p.assignedSide==type;
+                    }).forEach(function(p){ p.bounce = 1.6; });
                 });
                 marched[type] = true;
                 _afterHeadline();
@@ -852,8 +852,12 @@ function _chyPolitician(d){
         politician: {_CLASS_:"PoliticianPeep"}
     });
     if(caught.politician){
-        var side = caught.politician.side;
-        d.chyron = side ? textStrings["politician_"+side] : textStrings["politicianIdle"];
+        // Once "his" side is marching, he's all over the news with them
+        var side = caught.politician.assignedSide;
+        var marching = (d.scene.marchGroups||[]).some(function(g){
+            return g.type==side && g.members.length>0;
+        });
+        d.chyron = marching ? textStrings["politician_"+side] : textStrings["politicianIdle"];
         return true;
     }
     return false;

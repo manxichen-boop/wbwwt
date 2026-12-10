@@ -30,6 +30,34 @@ function Camera(scene, options){
 	self.width = Camera.WIDTH;
 	self.height = Camera.HEIGHT;
 
+	// ZOOM (remix): mouse wheel makes the frame bigger or smaller.
+	// The photo is always the same size; a bigger frame just sees more of the world.
+	self.zoom = 1;
+	Camera.MIN_ZOOM = 0.6;
+	Camera.MAX_ZOOM = 1.8;
+	self.setZoom = function(z){
+		self.zoom = Math.max(Camera.MIN_ZOOM, Math.min(Camera.MAX_ZOOM, z));
+		self.width = Camera.WIDTH*self.zoom;
+		self.height = Camera.HEIGHT*self.zoom;
+		if(!self.frozen){
+			self.graphics.scale.x = self.graphics.scale.y = self.zoom;
+			self.updatePosition();
+		}
+	};
+	if(!options.streaming){
+		Camera.active = self;
+		if(!Camera.wheelInstalled){
+			Camera.wheelInstalled = true;
+			window.addEventListener("wheel", function(e){
+				var cam = Camera.active;
+				if(!cam || cam.frozen) return;
+				if(cam.scene.director && cam.scene.director.choosing) return;
+				e.preventDefault();
+				cam.setZoom(cam.zoom * Math.exp(e.deltaY*0.0015));
+			}, {passive:false});
+		}
+	}
+
 
 
 	////////////////////////////////
@@ -61,10 +89,15 @@ function Camera(scene, options){
 
 	if(!options.noIntro){
 	    if(GAME_LANG=="zh"){
-	    	self.instructions = new PIXI.Text(textStrings["pointAndClick"], {font:"bold 30px Poppins", fill:"#000000"});
+	    	self.instructions = new PIXI.Text(textStrings["pointAndClick"], {font:"bold 30px Poppins", fill:"#000000", align:"center"});
 	    }else{
 	    	self.instructions = new PIXI.Sprite(resources.cam_instructions.texture);
 	    	self.instructions.scale.x = self.instructions.scale.y = 0.5;
+	    	var zoomHint = new PIXI.Text(textStrings["scrollToZoom"], {font:"bold 36px Poppins", fill:"#000000"});
+	    	zoomHint.anchor.x = 0.5;
+	    	zoomHint.y = self.instructions.texture.height + 6;
+	    	zoomHint.x = 0;
+	    	self.instructions.addChild(zoomHint);
 	    }
 	    self.instructions.anchor.x = 0.5;
 	    self.instructions.anchor.y = 0;
@@ -183,6 +216,7 @@ function Camera(scene, options){
 	    matrix.translate(-scene.graphics.x, -scene.graphics.y);
 	    matrix.scale(1/scene.graphics.scale.x, 1/scene.graphics.scale.y);
 	    matrix.translate(-sx,-sy);
+	    matrix.scale(1/self.zoom, 1/self.zoom); // zoomed frame -> same-size photo
 
 	    var renderTexture = renderTexturePool[renderTexturePoolIndex];
 	    renderTexture.render(scene.world.graphics, matrix); // TO DO: higher rez
@@ -202,7 +236,7 @@ function Camera(scene, options){
 	// Reset Camera
 	self.reset = function(){
 		var g = self.graphics;
-		g.scale.x = g.scale.y = 1;
+		g.scale.x = g.scale.y = self.zoom;
 		g.visible = true;
 		self.frozen = false;
 		self.updatePosition();

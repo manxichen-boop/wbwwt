@@ -50,7 +50,7 @@ var textStrings_EN = {
 	"marchCircles": "CIRCLES MARCH: STOP CIRCLE HATE",
 	"marchSquares": "SQUARES MARCH: SQUARE LIVES MATTER",
 	"soberShapes": "why are they still hanging out together?",
-	"silenceComplicity": "SILENCE IS COMPLICITY?",
+	"silenceComplicity": "WHY AREN'T YOU JOINING?",
 	"reluctantJoins": "ANOTHER LOCAL JOINS THE CAUSE",
 
 	// Act 2: escalation
@@ -81,6 +81,7 @@ var textStrings_EN = {
 	"warning": "warning: the following program\ncontains scenes of violence,\nkilling & mass murder.\nviewer discretion is advised.",
 
 	"pointAndClick": "POINT & CLICK",
+	"scrollToZoom": "(scroll to zoom)",
 	"chyronNothing": "WOWWEE, IT'S *NOTHING*",
 
 	// Credits
@@ -149,7 +150,7 @@ var textStrings_ZH = {
 	"marchCircles": "小圆上街：STOP CIRCLE HATE",
 	"marchSquares": "小方上街：SQUARE LIVES MATTER",
 	"soberShapes": "他们怎么还混在一起？",
-	"silenceComplicity": "沉默就是共犯？",
+	"silenceComplicity": "为什么你们不加入？",
 	"reluctantJoins": "又一位居民加入了游行",
 
 	// 第二幕：升级
@@ -179,7 +180,7 @@ var textStrings_ZH = {
 	"playingTime": "游戏时长：6 分钟",
 	"warning": "警告：以下节目\n包含暴力、杀人\n及大规模屠杀场景。\n请观众谨慎观看。",
 
-	"pointAndClick": "指哪拍哪",
+	"pointAndClick": "指哪拍哪\n滚轮缩放镜头",
 	"chyronNothing": "哇哦，*什么都没有*",
 
 	// 制作人员

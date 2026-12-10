@@ -441,7 +441,7 @@ function Director(scene){
 			.to({ x:Game.width/2, y:Game.height/2 }, _s(BEAT), Ease.circInOut);
 
 		// Scale: fullscreen
-		var scale = Game.width/cam.width;
+		var scale = Game.width/Camera.WIDTH; // (the photo is always Camera.WIDTH wide, whatever the zoom)
 		Tween_get(cam.graphics.scale)
 			.to({ x:scale, y:scale }, _s(BEAT), Ease.circInOut);
 

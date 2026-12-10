@@ -80,18 +80,25 @@ function MarchGroup(scene, type, x, y){
 	scene.marchGroups = scene.marchGroups || [];
 	scene.marchGroups.push(self);
 
+	// The march walks in a straight line, slowly, back and forth along its side of town.
+	// It faces the middle of town the whole time (so the rows never get shuffled).
+	self.face = (type=="circle") ? 1 : -1;
+	self.minX = (type=="circle") ? 170 : 680;
+	self.maxX = (type=="circle") ? 300 : 810;
+	self.walkDir = self.face;
+	self.pause = 0;
+	self.dir = (self.face>0) ? 0 : Math.PI;
+
 	self.update = function(){
-		self.dir += (Math.random()-0.5)*0.02;
-		self.x += Math.cos(self.dir)*0.45;
-		self.y += Math.sin(self.dir)*0.45;
-		// Each march keeps to its own corner: circles bottom-left, squares bottom-right.
-		// (away from the TV, the other march, and the peace-lovers up top)
-		var L = (type=="circle") ? 170 : 690;
-		var R = (type=="circle") ? 270 : 790;
-		if(self.x<L && Math.cos(self.dir)<0) self.dir = Math.PI-self.dir;
-		if(self.x>R && Math.cos(self.dir)>0) self.dir = Math.PI-self.dir;
-		if(self.y<330 && Math.sin(self.dir)<0) self.dir = -self.dir;
-		if(self.y>420 && Math.sin(self.dir)>0) self.dir = -self.dir;
+
+		if(self.pause>0){
+			self.pause--;
+		}else{
+			self.x += self.walkDir*0.35;
+			if(self.x>self.maxX){ self.x=self.maxX; self.walkDir=-1; self.pause=_s(2); }
+			if(self.x<self.minX){ self.x=self.minX; self.walkDir=1; self.pause=_s(2); }
+		}
+
 		// Chanting: the ones without signs keep shouting along
 		self.chantTimer = (self.chantTimer||0)+1;
 		if(self.chantTimer>_s(1.5) && self.members.length>0){
@@ -108,15 +115,15 @@ function MarchGroup(scene, type, x, y){
 		});
 	};
 
-	// Where should member #i stand? Rows of 3, behind the front.
+	// Where should member #i stand? Rows of 3, behind the front (front faces the middle of town).
+	// The 3 sign-holders are the front line (nearest the camera), side by side;
+	// the shouters crowd in behind them.
 	self.slot = function(i){
-		var row = Math.floor(i/3)+1;
+		var row = Math.floor(i/3);
 		var col = (i%3)-1;
-		var bx = -Math.cos(self.dir), by = -Math.sin(self.dir);
-		var sx = -by, sy = bx; // sideways
 		return {
-			x: self.x + bx*row*30 + sx*col*44,
-			y: self.y + by*row*30 + sy*col*14
+			x: self.x - self.face*40 + col*46 + (row%2)*20,
+			y: self.y - row*26
 		};
 	};
 
@@ -136,9 +143,18 @@ function MarchGroup(scene, type, x, y){
 			var t = self.slot(i);
 			var dx = t.x-peep.x, dy = t.y-peep.y;
 			var dist = Math.sqrt(dx*dx+dy*dy);
-			peep.direction = Math.atan2(dy,dx);
-			peep.speed = Math.min(1.1, dist*0.05); // slower than normal
-			if(dist<4) peep.speed = 0;
+			if(dist<3){
+				// in step with the march: no turning around on the spot
+				peep.direction = (self.walkDir>0) ? 0 : Math.PI;
+				peep.speed = (self.pause>0) ? 0 : 0.35;
+			}else{
+				peep.direction = Math.atan2(dy,dx);
+				peep.speed = Math.min(1.1, dist*0.06); // slower than normal
+			}
+			// always facing the middle of town (walkAnim flips by velocity, so override the drawn scale too)
+			peep.flip = self.face;
+			peep.graphics.scale.x = peep.bounce*self.face;
+			if(peep.sign) peep.sign.scale.x = self.face;
 		};
 	};
 

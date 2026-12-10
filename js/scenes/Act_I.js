@@ -67,7 +67,7 @@ function Stage_Hat(self){
 function Stage_Friends(self){
 
     // FRIENDS: three shapes, playing together
-    new FriendGroup(self, ["circle","square","triangle"], 300, 380);
+    new FriendGroup(self, ["circle","square","triangle"], 150, 135); // top-left corner
 
     // Director
     self.director.callbacks = {

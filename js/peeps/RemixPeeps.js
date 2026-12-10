@@ -183,6 +183,8 @@ function FriendGroup(scene, types, x, y){
 	self._CLASS_ = "FriendGroup";
 	self.x = x;
 	self.y = y;
+	self.homeX = x;
+	self.homeY = y;
 	self.t = 0;
 	self.dir = Math.random()*Math.TAU;
 	self.members = [];
@@ -221,13 +223,14 @@ function FriendGroup(scene, types, x, y){
 			return true;
 		});
 		self.t += 0.05;
+		// Stay in their own little corner
 		self.dir += (Math.random()-0.5)*0.05;
-		self.x += Math.cos(self.dir)*0.25;
-		self.y += Math.sin(self.dir)*0.25;
-		if(self.x<150 && Math.cos(self.dir)<0) self.dir = Math.PI-self.dir;
-		if(self.x>810 && Math.cos(self.dir)>0) self.dir = Math.PI-self.dir;
-		if(self.y<150 && Math.sin(self.dir)<0) self.dir = -self.dir;
-		if(self.y>470 && Math.sin(self.dir)>0) self.dir = -self.dir;
+		self.x += Math.cos(self.dir)*0.2;
+		self.y += Math.sin(self.dir)*0.2;
+		if(self.x<self.homeX-35 && Math.cos(self.dir)<0) self.dir = Math.PI-self.dir;
+		if(self.x>self.homeX+35 && Math.cos(self.dir)>0) self.dir = Math.PI-self.dir;
+		if(self.y<self.homeY-15 && Math.sin(self.dir)<0) self.dir = -self.dir;
+		if(self.y>self.homeY+15 && Math.sin(self.dir)>0) self.dir = -self.dir;
 	};
 	scene.world.addProp(self);
 

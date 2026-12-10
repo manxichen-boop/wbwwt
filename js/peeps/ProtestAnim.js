@@ -17,13 +17,13 @@ function ProtestAnim(scene){
     self._CLASS_ = "ProtestAnim";
 
 	// INIT
-    self.init(650, 200, "peace");
+    self.init(620, 200, "peace"); // (remix: moved inward, friends live in the corner)
 
     // AVOID SPOT
     var spot = {
-        x: 640,
+        x: 610,
         y: 150,
-        radius: 150
+        radius: 120
     };
     scene.avoidSpots.push(spot);
 

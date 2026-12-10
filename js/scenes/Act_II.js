@@ -588,7 +588,7 @@ function Stage_Killings(self){
     self.friendsAreTraitors = true;
 
     // A few more friends who won't take sides
-    new FriendGroup(self, ["circle","square","circle"], 660, 420);
+    new FriendGroup(self, ["circle","square","circle"], 810, 135); // top-right corner
 
     // Two politicians are already in town, smiling. One for each side.
     self.world.addPeep(new PoliticianPeep(self, "circle"));

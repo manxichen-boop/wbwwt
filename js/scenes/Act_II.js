@@ -317,7 +317,8 @@ function Stage_Angry_Escalation(self, HACK){
             // 5. Shocked
             // 6. Everything Else
 
-            d.tryChyron(_cutHelping)
+            d.tryChyron(_cutPressure)
+             .otherwise(_cutHelping)
              .otherwise(_cutProtest)
              .otherwise(_cutAngry)
              .otherwise(_cutWeirdo)
@@ -809,7 +810,8 @@ function Stage_Killings(self){
             }
 
             // Otherwise, nothing special
-            d.tryCut2TV(_cutAngry)
+            d.tryCut2TV(_cutPressure)
+             .otherwise(_cutAngry)
              .otherwise(_cutHats)
              .otherwise(_cutPeeps);
 
@@ -880,4 +882,32 @@ function _chyMemorial(d){
         return true;
     }
     return false;
+}
+
+
+// "Silence is complicity?": the watchers get angry, go find that friend, and yell at them.
+function _cutPressure(d){
+    var p = d.photoData;
+    var friend = p.pressureFriend;
+    if(!friend) return false;
+    var scene = d.scene;
+    var world = scene.world;
+    d.audience_cutToTV(function(peep){
+        var angry = new AngryPeep(scene, peep.type);
+        world.replacePeep(peep, angry);
+        angry.watchTV();
+        // after watching: walk over to the "traitor"
+        var _u = angry.callbacks.update;
+        angry.callbacks.update = function(a){
+            if(_u) _u(a);
+            if(angry.isWatching || angry.isShouting) return;
+            if(world.peeps.indexOf(friend)<0 || friend.leaving){ return; }
+            var dx = friend.x-angry.x, dy = friend.y-angry.y;
+            if(dx*dx+dy*dy > 70*70){
+                angry.direction = Math.atan2(dy,dx);
+                angry.speed = 2;
+            }
+        };
+    });
+    return true;
 }

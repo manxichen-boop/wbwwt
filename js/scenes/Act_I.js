@@ -103,8 +103,32 @@ function Stage_Friends(self){
 function _chyFriends(d){
     var p = d.photoData;
     var caught = d.caught({
-        friend: {_CLASS_:"FriendPeep"}
+        friend: {_CLASS_:"FriendPeep"},
+        friends: {_CLASS_:"FriendPeep", returnAll:true},
+        reluctant: {_CLASS_:"ReluctantPeep"}
     });
+
+    // Someone who gave in and joined the march
+    if(caught.reluctant){
+        d.chyron = textStrings["reluctantJoins"];
+        return true;
+    }
+
+    // Once a side is marching, the news calls its friends out: "silence is complicity?"
+    var marching = (d.scene.marchGroups||[]).filter(function(g){ return g.members.length>0; })
+        .map(function(g){ return g.type; });
+    var target = (caught.friends||[]).filter(function(f){
+        return marching.indexOf(f.type)>=0 && !f.leaving;
+    })[0];
+    if(target){
+        p.HIJACK = true;
+        p.audienceCircles = (target.type=="circle") ? 2 : 0;
+        p.audienceSquares = (target.type=="square") ? 2 : 0;
+        p.pressureFriend = target;
+        d.chyron = textStrings["silenceComplicity"];
+        return true;
+    }
+
     if(caught.friend){
         p.audience = 0;
         d.chyron = d.scene.friendsAreTraitors ? textStrings["soberShapes"] : textStrings["friendsPlaying"];

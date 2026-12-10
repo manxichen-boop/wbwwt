@@ -182,9 +182,32 @@ function FriendPeep(scene){
 	self.group = null;
 	self.phase = 0;
 
+	// Being yelled at by "your own side"
+	self.pressure = 0;
+	var _beShocked = self.beShocked;
+	self.beShocked = function(other){
+		_beShocked(other);
+		self.faceMC.gotoAndStop(3);
+		// only "your own side" calling you a traitor counts as pressure
+		if(!other || other.type!=self.type) return;
+		self.pressure++;
+		// After two rounds of yelling, they give in: leave the friends, take a sign, join the march.
+		if(self.pressure>=2 && !self.leaving){
+			self.leaving = true;
+			self.setTimeout(function(){ _giveIn(self); }, _s(1.5));
+		}
+	};
+
 	self.callbacks.update = function(){
 		var g = self.group;
 		if(!g || self.shocked) return;
+		if(g.broken){
+			// the game's over for them: they just stand there
+			self.speed = 0;
+			self.isWalking = false;
+			self.faceMC.gotoAndStop(7);
+			return;
+		}
 		// Ring-around-the-rosie: spinning in a circle together, hopping
 		var t = g.t + self.phase;
 		var tx = g.x + Math.cos(t)*55;
@@ -200,6 +223,29 @@ function FriendPeep(scene){
 		self.speed = 1;
 	};
 
+}
+
+// A friend gives in to the pressure: sadly joins the march of their shape, with a sign
+function _giveIn(friend){
+	var scene = friend.scene;
+	var world = scene.world;
+	if(world.peeps.indexOf(friend)<0) return;
+	var march = (scene.marchGroups||[]).filter(function(g){ return g.type==friend.type; })[0];
+	if(!march) return;
+	if(friend.group) friend.group.broken = true;
+
+	var r = new NormalPeep(scene);
+	r._CLASS_ = "ReluctantPeep";
+	r.setType(friend.type);
+	r.isReluctant = true;
+	world.replacePeep(friend, r);
+	var _u = r.callbacks.update;
+	r.callbacks.update = function(p){
+		if(_u) _u(p);
+		r.faceMC.gotoAndStop(7); // sad, not angry
+	};
+	march.join(r, textStrings["sign_"+friend.type]);
+	r.wantsSign = textStrings["sign_"+friend.type]; // they get handed a sign too
 }
 
 // A little group of friends that wanders around together

@@ -50,6 +50,8 @@ var textStrings_EN = {
 	"marchCircles": "CIRCLES MARCH: STOP CIRCLE HATE",
 	"marchSquares": "SQUARES MARCH: SQUARE LIVES MATTER",
 	"soberShapes": "why are they still hanging out together?",
+	"silenceComplicity": "SILENCE IS COMPLICITY?",
+	"reluctantJoins": "ANOTHER LOCAL JOINS THE CAUSE",
 
 	// Act 2: escalation
 	"everyoneHates": "EVERYONE HATES EVERYONE!!1!",
@@ -147,6 +149,8 @@ var textStrings_ZH = {
 	"marchCircles": "小圆上街：STOP CIRCLE HATE",
 	"marchSquares": "小方上街：SQUARE LIVES MATTER",
 	"soberShapes": "他们怎么还混在一起？",
+	"silenceComplicity": "沉默就是共犯？",
+	"reluctantJoins": "又一位居民加入了游行",
 
 	// 第二幕：升级
 	"everyoneHates": "所有人都恨所有人！！1！",

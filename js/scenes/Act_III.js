@@ -27,7 +27,7 @@ function Stage_Evil(self, HACK){
 
 		// Freeze all Angry & Normal peeps.
 		var freezeEm = peeps.filter(function(peep){
-			return(peep._CLASS_=="NormalPeep" || peep._CLASS_=="AngryPeep" || peep._CLASS_=="FriendPeep");
+			return(peep._CLASS_=="NormalPeep" || peep._CLASS_=="AngryPeep" || peep._CLASS_=="FriendPeep" || peep._CLASS_=="ReluctantPeep");
 		});
 		freezeEm.forEach(function(oldPeep){
 

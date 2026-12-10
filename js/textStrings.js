@@ -205,10 +205,31 @@ var textStrings_ZH = {
 	"misatrributed": "（误传）"
 };
 
-// Pick a language
+// Pick a language: ?lang=en / ?lang=zh in the URL, else the last choice made
+// with the switch on the title screen, else English.
 var GAME_LANG = (function(){
 	var m = /[?&]lang=([a-zA-Z_-]+)/.exec(window.location.search);
-	var lang = m ? m[1].toLowerCase() : (navigator.language||"en").toLowerCase();
+	var lang = m ? m[1] : null;
+	if(!lang){
+		try{ lang = window.localStorage.getItem("wbwwt_lang"); }catch(e){}
+	}
+	lang = (lang||"en").toLowerCase();
 	return (lang.indexOf("zh")==0) ? "zh" : "en";
 })();
+
+// The EN / 中文 switch (shown on the title screen only)
+function setGameLang(lang){
+	try{ window.localStorage.setItem("wbwwt_lang", lang); }catch(e){}
+	var url = window.location.href.replace(/([?&])lang=[^&]*&?/, "$1").replace(/[?&]$/, "");
+	url += (url.indexOf("?")>=0 ? "&" : "?") + "lang=" + lang;
+	window.location.href = url;
+}
+function showLangSwitch(show){
+	var el = document.getElementById("lang_switch");
+	if(!el) return;
+	el.style.display = show ? "block" : "none";
+	var en = document.getElementById("lang_en"), zh = document.getElementById("lang_zh");
+	if(en) en.className = (GAME_LANG=="en") ? "on" : "";
+	if(zh) zh.className = (GAME_LANG=="zh") ? "on" : "";
+}
 var textStrings = (GAME_LANG=="zh") ? textStrings_ZH : textStrings_EN;

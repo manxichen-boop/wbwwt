@@ -30,6 +30,9 @@ function Scene_Preloader(){
 	// Background! #2
 	Game.stage.addChild(MakeSprite("bg_preload_2"));
 
+	// Language switch (EN / 中文), only on this screen
+	showLangSwitch(true);
+
 
 	// Loading Bar
 	var bar = MakeMovieClip("preload_play");
@@ -105,6 +108,7 @@ function Scene_Preloader(){
 		bar.mousedown = bar.touchend = function(){
 			Game.sounds.squeak.play();
 			setTimeout(function(){
+				showLangSwitch(false);
 				Game.sceneManager.gotoScene("Quote");
 			},200);
 		};

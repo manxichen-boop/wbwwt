@@ -23,6 +23,26 @@ body{
 	top:0; left:0; right:0; bottom:0;
 	cursor: none;
 }
+#lang_switch{
+	display: none;
+	position: absolute;
+	top: 14px; right: 18px;
+	z-index: 10;
+	font-size: 18px;
+	color: #fff;
+	cursor: default;
+	user-select: none;
+}
+#lang_switch span{
+	cursor: pointer;
+	opacity: 0.55;
+	padding: 2px 4px;
+}
+#lang_switch span:hover{ opacity: 0.9; }
+#lang_switch span.on{
+	opacity: 1;
+	border-bottom: 2px solid #fff;
+}
 .overlay{
 
 	display: none;
